@@ -30,6 +30,7 @@
 
     // ===== 화면 구성 스위치 (true 로 바꾸면 SIO 앱과 똑같이 다시 표시됨) =====
     const SHOW_ADMIN_MOBILE = false;    // 관리M 탭
+    const SHOW_HELP = false;            // 도움말 탭
     const SHOW_MONTHLY_STATUS = false;  // 보고서 > 월별 부서별 현황 (FY Target)
     const SHOW_RISK_COLS = false;       // 관리 > RPN, Impact, Incident, Hazard, Top5, Category, KAF 열
     const SHOW_DATE_COLS = false;       // 관리 > Target Date, Closed Date 열
@@ -165,7 +166,8 @@
     function App() {
       // URL 파라미터 읽기
       const urlParams = new URLSearchParams(window.location.search);
-      const initialTab = (urlParams.get('tab') === 'adminMobile' && !SHOW_ADMIN_MOBILE) ? 'submit' : (urlParams.get('tab') || 'submit');
+      const hiddenTab = (urlParams.get('tab') === 'adminMobile' && !SHOW_ADMIN_MOBILE) || (urlParams.get('tab') === 'help' && !SHOW_HELP);
+      const initialTab = hiddenTab ? 'submit' : (urlParams.get('tab') || 'submit');
       const initialDept = urlParams.get('dept') || null;
       
       const [activeTab, setActiveTab] = React.useState(initialTab);
@@ -451,7 +453,7 @@
             {activeTab === 'list' && <SubmissionList submissions={submissions} loading={loading} onRefresh={fetchData} />}
             {activeTab === 'report' && <ReportTab submissions={submissions} deptSettings={deptSettings} loading={loading} onRefresh={fetchData} />}
             {activeTab === 'action' && <ActionTab submissions={submissions} settings={settings} deptSettings={deptSettings} onUpdate={handleUpdate} loading={loading} onRefresh={fetchData} urlDept={urlDept} onUrlDeptUsed={() => setUrlDept(null)} isAdminAuth={isAdminAuth} />}
-            {activeTab === 'help' && <HelpTab />}
+            {SHOW_HELP && activeTab === 'help' && <HelpTab />}
             {activeTab === 'adminMobile' && <AdminMobile submissions={submissions} settings={settings} onUpdate={handleUpdate} loading={loading} onRefresh={fetchData} />}
             {activeTab === 'admin' && <AdminList submissions={submissions} settings={settings} onDelete={handleDelete} onUpdate={handleUpdate} loading={loading} onRefresh={fetchData} />}
             {activeTab === 'settings' && <SettingsPanel settings={settings} setSettings={setSettings} deptSettings={deptSettings} onSaveDeptSettings={handleSaveDeptSettings} onSendSelectedNotifications={handleSendSelectedNotifications} onSaveSettings={saveSettingsToServer} submissions={submissions} onRefresh={fetchData} onUpdate={handleUpdate} />}
@@ -463,7 +465,7 @@
               <NavButton icon="List" label="목록" active={activeTab === 'list'} onClick={() => setActiveTab('list')} />
               <NavButton icon="BarChart3" label="보고서" active={activeTab === 'report'} onClick={() => setActiveTab('report')} />
               <NavButton icon="Wrench" label="조치" active={activeTab === 'action'} onClick={() => setActiveTab('action')} />
-              <NavButton icon="HelpCircle" label="도움말" active={activeTab === 'help'} onClick={() => setActiveTab('help')} />
+              {SHOW_HELP && <NavButton icon="HelpCircle" label="도움말" active={activeTab === 'help'} onClick={() => setActiveTab('help')} />}
               {SHOW_ADMIN_MOBILE && <NavButton icon="Smartphone" label="관리M" active={activeTab === 'adminMobile'} onClick={() => handleAdminTabClick('adminMobile')} />}
               <NavButton icon="Shield" label="관리" active={activeTab === 'admin'} onClick={() => handleAdminTabClick('admin')} />
               <NavButton icon="Settings" label="설정" active={activeTab === 'settings'} onClick={() => handleAdminTabClick('settings')} />
