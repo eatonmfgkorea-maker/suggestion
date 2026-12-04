@@ -1413,9 +1413,9 @@
           </div>
           
           {selectedPhoto && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setSelectedPhoto(null)}>
-              <div className="relative max-w-3xl max-h-full">
-                <img src={convertDriveUrl(selectedPhoto)} alt="사진" className="max-w-full max-h-[80vh] object-contain rounded-lg bg-white" />
+            <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-2" onClick={() => setSelectedPhoto(null)}>
+              <div className="relative">
+                <img src={convertDriveUrl(selectedPhoto)} alt="사진" className="object-contain" style={{width: '96vw', height: '94vh'}} />
                 <button onClick={() => setSelectedPhoto(null)} className="absolute top-2 right-2 bg-white text-gray-800 p-2 rounded-full shadow-lg"><Icon name="X" size={24} /></button>
               </div>
             </div>
@@ -2451,9 +2451,9 @@
             </div>
           )}
           {selectedPhoto && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setSelectedPhoto(null)}>
-              <div className="relative max-w-3xl max-h-full">
-                <img src={convertDriveUrl(selectedPhoto)} alt="사진" className="max-w-full max-h-[80vh] object-contain rounded-lg bg-white" />
+            <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-2" onClick={() => setSelectedPhoto(null)}>
+              <div className="relative">
+                <img src={convertDriveUrl(selectedPhoto)} alt="사진" className="object-contain" style={{width: '96vw', height: '94vh'}} />
                 <button onClick={() => setSelectedPhoto(null)} className="absolute top-2 right-2 bg-white text-gray-800 p-2 rounded-full shadow-lg"><Icon name="X" size={24} /></button>
               </div>
             </div>
@@ -2700,10 +2700,13 @@
       // 크게 보기 (회의용 화면)
       const [detailId, setDetailId] = React.useState(null);
       const detailMoveRef = React.useRef(null);
+      const photoOpenRef = React.useRef(false);
+      photoOpenRef.current = !!selectedPhoto;
       React.useEffect(() => {
         if (detailId === null) return;
         const onKey = (e) => {
           const tag = (e.target && e.target.tagName) || '';
+          if (photoOpenRef.current) { if (e.key === 'Escape') setSelectedPhoto(null); return; }
           if (e.key === 'Escape') { setDetailId(null); return; }
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
           if (e.key === 'ArrowLeft' && detailMoveRef.current) detailMoveRef.current(-1);
@@ -3483,7 +3486,7 @@
             );
           })()}
 
-          {selectedPhoto && (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setSelectedPhoto(null)}><div className="relative max-w-3xl max-h-full"><img src={convertDriveUrl(selectedPhoto)} alt="사진" className="max-w-full max-h-[80vh] object-contain rounded-lg bg-white" /><button onClick={() => setSelectedPhoto(null)} className="absolute top-2 right-2 bg-white text-gray-800 p-2 rounded-full shadow-lg"><Icon name="X" size={24} /></button></div></div>)}
+          {selectedPhoto && (<div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-2" onClick={() => setSelectedPhoto(null)}><div className="relative"><img src={convertDriveUrl(selectedPhoto)} alt="사진" className="object-contain" style={{width: '96vw', height: '94vh'}} /><button onClick={() => setSelectedPhoto(null)} className="absolute top-2 right-2 bg-white text-gray-800 p-2 rounded-full shadow-lg"><Icon name="X" size={24} /></button></div></div>)}
           {deleteTarget && <ConfirmModal message="정말 삭제하시겠습니까?" onConfirm={() => { onDelete(deleteTarget); setDeleteTarget(null); }} onCancel={() => setDeleteTarget(null)} />}
         </div>
       );
