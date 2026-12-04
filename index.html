@@ -33,6 +33,10 @@
     const SHOW_MONTHLY_STATUS = false;  // 보고서 > 월별 부서별 현황 (FY Target)
     const SHOW_RISK_COLS = false;       // 관리 > RPN, Impact, Incident, Hazard, Top5, Category, KAF 열
     const SHOW_DATE_COLS = false;       // 관리 > Target Date, Closed Date 열
+    const SHOW_CATEGORY = false;        // 구분 (접수 / 조치 / 관리 / 설정 / 보고서)
+    // 관리 표의 고정 열 위치 (구분 열이 빠지면 왼쪽으로 당김)
+    const COL_LOC_LEFT = SHOW_CATEGORY ? 368 : 280;
+    const COL_TITLE_LEFT = COL_LOC_LEFT + 100;
     window.__SIO_API_URL = API_URL;
 
     const convertDriveUrl = (url) => {
@@ -204,6 +208,9 @@
               category: item['구분'] || item.category,
               location: item['장소'] || item.location,
               content: item['내용'] || item.content,
+              title: item['제목'] || item.title || '',
+              after: item['개선후'] || item.after || '',
+              effect: item['예상효과'] || item.effect || '',
               status: item['조치여부'] || item.status,
               actionDept: item['조치부서'] || item.actionDept || '',
               actionPerson: item['조치담당자'] || item.actionPerson || '',
@@ -616,9 +623,9 @@
                 {/* Step 1: 접수 */}
                 <FlowCard step="1" title="제안서 접수" icon="ClipboardList" color="border-blue-500">
                   <div className="space-y-1">
-                    <p>• 직원이 안전/환경 문제 발견</p>
+                    <p>• 직원이 개선이 필요한 사항 발견</p>
                     <p>• <strong>접수탭</strong>에서 제안서 작성</p>
-                    <p>• 근거리, 원거리 이미지 2장 첨부 (동일 사진 첨부 불가)</p>
+                    <p>• 제목, 개선전, 개선후, 예상 효과 작성 (사진은 선택, 최대 2장)</p>
                     <p>• 상태: <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">접수완료</span></p>
                   </div>
                 </FlowCard>
@@ -758,29 +765,29 @@
               <div className="flex items-start gap-3">
                 <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">3</span>
                 <div>
-                  <p className="font-medium text-gray-800">구분 선택</p>
-                  <p className="text-gray-500">안전/품질/환경/기타 중 해당하는 항목을 선택합니다.</p>
+                  <p className="font-medium text-gray-800">장소 선택</p>
+                  <p className="text-gray-500">제안과 관련된 장소를 선택합니다.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">4</span>
                 <div>
-                  <p className="font-medium text-gray-800">장소 선택</p>
-                  <p className="text-gray-500">문제가 발생한 장소를 선택합니다.</p>
+                  <p className="font-medium text-gray-800">제안서 제목 작성</p>
+                  <p className="text-gray-500">제안 내용을 한 줄로 알 수 있게 제목을 적습니다.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">5</span>
                 <div>
-                  <p className="font-medium text-gray-800">내용 작성</p>
-                  <p className="text-gray-500">발견한 위험요소나 개선사항을 상세히 작성합니다.</p>
+                  <p className="font-medium text-gray-800">제안 내용 작성</p>
+                  <p className="text-gray-500">개선전, 개선후, 예상 효과를 각각 작성합니다.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">6</span>
+                <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm flex-shrink-0">6</span>
                 <div>
-                  <p className="font-medium text-gray-800">사진 첨부 (필수)</p>
-                  <p className="text-red-500">근거리, 원거리 사진 첨부 (필수), 동일 사진 첨부 불가</p>
+                  <p className="font-medium text-gray-800">사진 첨부 (선택)</p>
+                  <p className="text-gray-500">필요하면 사진을 2장까지 첨부합니다.</p>
                 </div>
               </div>
               <div className="bg-yellow-50 p-3 rounded-lg mt-4">
@@ -817,7 +824,7 @@
                   <span className="text-gray-600">검토 결과 조치 불필요로 판정</span>
                 </div>
               </div>
-              <p className="mt-3">🔍 검색창에서 내용, 장소, 구분으로 검색할 수 있습니다.</p>
+              <p className="mt-3">🔍 검색창에서 제목, 내용, 장소로 검색할 수 있습니다.</p>
             </div>
           </Section>
 
@@ -872,7 +879,7 @@
               </div>
               <div>
                 <p className="font-medium text-gray-800">Q. 사진은 필수인가요?</p>
-                <p className="text-gray-600 mt-1">A. 사진은 필수입니다. 빠른 조치를 위해 원거리, 근거리 사진을 첨부하게 됐어있습니다. 양해 바랍니다.</p>
+                <p className="text-gray-600 mt-1">A. 필수는 아닙니다. 필요한 경우 2장까지 첨부할 수 있습니다.</p>
               </div>
               <div>
                 <p className="font-medium text-gray-800">Q. 기각이란 무엇인가요?</p>
@@ -901,7 +908,7 @@
     }
 
     function SubmitForm({ settings, onSubmit, loading }) {
-      const [formData, setFormData] = React.useState({ name: '', department: '', category: '', location: '', content: '', photo: null, photo2: null });
+      const [formData, setFormData] = React.useState({ name: '', department: '', category: '', location: '', title: '', content: '', after: '', effect: '', photo: null, photo2: null });
       const [photoPreview, setPhotoPreview] = React.useState(null);
       const [photoPreview2, setPhotoPreview2] = React.useState(null);
       const [showSuccess, setShowSuccess] = React.useState(false);
@@ -968,9 +975,9 @@
           const compressedBase64 = await compressImage(file, 1280, 0.85);
           const compressedSize = Math.round((compressedBase64.length * 3) / 4); // base64 크기 추정
           
-          // 근거리 사진과 동일한지 체크
+          // 사진 2 사진과 동일한지 체크
           if (formData.photo2 && compressedBase64 === formData.photo2) {
-            alert('근거리 사진과 동일한 사진입니다. 다른 사진을 선택해주세요.');
+            alert('이미 올린 사진과 같은 사진입니다. 다른 사진을 선택해주세요.');
             setCompressing(false);
             return;
           }
@@ -993,9 +1000,9 @@
           const compressedBase64 = await compressImage(file, 1280, 0.85);
           const compressedSize = Math.round((compressedBase64.length * 3) / 4);
           
-          // 원거리 사진과 동일한지 체크
+          // 사진 1 사진과 동일한지 체크
           if (formData.photo && compressedBase64 === formData.photo) {
-            alert('원거리 사진과 동일한 사진입니다. 다른 사진을 선택해주세요.');
+            alert('이미 올린 사진과 같은 사진입니다. 다른 사진을 선택해주세요.');
             setCompressing2(false);
             return;
           }
@@ -1009,15 +1016,14 @@
       };
 
       const handleSubmit = async () => {
-        if (!formData.name || !formData.department || !formData.category || !formData.location || !formData.content) {
+        const filled = (v) => String(v || '').trim() !== '';
+        if (!filled(formData.name) || !formData.department || (SHOW_CATEGORY && !formData.category) || !formData.location
+            || !filled(formData.title) || !filled(formData.content) || !filled(formData.after) || !filled(formData.effect)) {
           alert('모든 필수 항목을 입력해주세요.'); return;
         }
-        if (!formData.photo || !formData.photo2) {
-          alert('원거리 사진과 근거리 사진 모두 첨부해주세요.'); return;
-        }
-        // 제출 전 한번 더 동일 사진 체크
-        if (formData.photo === formData.photo2) {
-          alert('원거리 사진과 근거리 사진이 동일합니다. 다른 사진을 사용해주세요.'); return;
+        // 사진은 선택 (최대 2장). 2장을 올렸다면 서로 다른 사진이어야 함
+        if (formData.photo && formData.photo2 && formData.photo === formData.photo2) {
+          alert('사진 2장이 동일합니다. 다른 사진을 사용해주세요.'); return;
         }
         setUploading(true);
         setUploadProgress({ loaded: 0, total: 0 });
@@ -1035,7 +1041,7 @@
         }
         
         if (result && result.success) {
-          setFormData({ name: '', department: '', category: '', location: '', content: '', photo: null, photo2: null });
+          setFormData({ name: '', department: '', category: '', location: '', title: '', content: '', after: '', effect: '', photo: null, photo2: null });
           setPhotoPreview(null);
           setPhotoPreview2(null);
           setShowSuccess(true);
@@ -1066,14 +1072,14 @@
                 {settings.departments.map((dept, idx) => <option key={idx} value={dept}>{dept}</option>)}
               </select>
             </div>
-            <div>
+            {SHOW_CATEGORY && (<div>
               <label className="block text-sm font-medium text-gray-700 mb-1">구분 *</label>
               <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="w-full p-3 border border-gray-300 rounded-lg bg-white">
                 <option value="">구분을 선택하세요</option>
                 {settings.categories.map((cat, idx) => <option key={idx} value={cat}>{cat}</option>)}
               </select>
-            </div>
+            </div>)}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">장소 *</label>
               <select value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -1083,14 +1089,29 @@
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">내용 *</label>
-              <textarea value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                className="w-full p-3 border border-gray-300 rounded-lg h-32 resize-none" placeholder="상세 내용을 입력하세요" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">제안서 제목 *</label>
+              <input type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg" placeholder="제안서 제목을 입력하세요" maxLength={100} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">사진 첨부 * <span className="text-red-500 text-xs">(원거리/근거리 2장 모두 필수)</span></label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">제안 내용 (개선전) *</label>
+              <textarea value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg h-28 resize-none" placeholder="현재 상태와 문제점을 입력하세요" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">제안 내용 (개선후) *</label>
+              <textarea value={formData.after} onChange={(e) => setFormData({ ...formData, after: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg h-28 resize-none" placeholder="어떻게 바꾸면 좋을지 입력하세요" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">예상 효과 *</label>
+              <textarea value={formData.effect} onChange={(e) => setFormData({ ...formData, effect: e.target.value })}
+                className="w-full p-3 border border-gray-300 rounded-lg h-20 resize-none" placeholder="개선했을 때 기대되는 효과를 입력하세요" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">사진 첨부 <span className="text-gray-400 text-xs">(선택, 최대 2장)</span></label>
               <div className="grid grid-cols-2 gap-3">
-                {/* 원거리 사진 */}
+                {/* 사진 1 사진 */}
                 <div>
                   {compressing ? (
                     <div className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50">
@@ -1107,13 +1128,13 @@
                     </div>
                   ) : (
                     <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-blue-300 rounded-lg cursor-pointer hover:border-blue-500 bg-blue-50">
-                      <Icon name="Mountain" size={28} className="text-blue-400 mb-1" />
-                      <span className="text-xs text-blue-600 font-medium text-center px-2">원거리 (필수)<br/>장비/장소 식별 가능한 사진</span>
+                      <Icon name="Camera" size={28} className="text-blue-400 mb-1" />
+                      <span className="text-xs text-blue-600 font-medium text-center px-2">사진 1<br/>눌러서 선택</span>
                       <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
                     </label>
                   )}
                 </div>
-                {/* 근거리 사진 */}
+                {/* 사진 2 사진 */}
                 <div>
                   {compressing2 ? (
                     <div className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-green-300 rounded-lg bg-green-50">
@@ -1129,9 +1150,9 @@
                       </div>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-green-300 rounded-lg cursor-pointer hover:border-green-500 bg-green-50">
-                      <Icon name="Search" size={28} className="text-green-400 mb-1" />
-                      <span className="text-xs text-green-600 font-medium text-center px-2">근거리 (필수)<br/>가까이서 찍은 사진</span>
+                    <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-blue-300 rounded-lg cursor-pointer hover:border-blue-500 bg-blue-50">
+                      <Icon name="Camera" size={28} className="text-blue-400 mb-1" />
+                      <span className="text-xs text-blue-600 font-medium text-center px-2">사진 2<br/>눌러서 선택</span>
                       <input type="file" accept="image/*" onChange={handlePhoto2Change} className="hidden" />
                     </label>
                   )}
@@ -1224,9 +1245,11 @@
         const search = searchText.toLowerCase();
         const checkField = (field) => field && String(field).toLowerCase().includes(search);
         return (
+          checkField(item.title) ||
           checkField(item.content) ||
+          checkField(item.after) ||
+          checkField(item.effect) ||
           checkField(item.location) ||
-          checkField(item.category) ||
           checkField(item.actionDept) ||
           checkField(item.actionContent)
         );
@@ -1265,7 +1288,7 @@
               type="text" 
               value={searchText} 
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="내용, 장소, 구분 검색..." 
+              placeholder="제목, 내용, 장소 검색..." 
               className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
             {searchText && (
@@ -1302,10 +1325,28 @@
                     <span className="text-gray-500 w-16 flex-shrink-0">장소</span>
                     <span className="text-gray-700">{item.location}</span>
                   </div>
+                  {item.title && (
+                    <div className="flex">
+                      <span className="text-gray-500 w-16 flex-shrink-0">제목</span>
+                      <span className="text-gray-900 font-semibold whitespace-pre-line">{item.title}</span>
+                    </div>
+                  )}
                   <div className="flex">
-                    <span className="text-gray-500 w-16 flex-shrink-0">내용</span>
-                    <span className="text-gray-700">{item.content}</span>
+                    <span className="text-gray-500 w-16 flex-shrink-0">개선전</span>
+                    <span className="text-gray-700 whitespace-pre-line">{item.content}</span>
                   </div>
+                  {item.after && (
+                    <div className="flex">
+                      <span className="text-gray-500 w-16 flex-shrink-0">개선후</span>
+                      <span className="text-gray-700 whitespace-pre-line">{item.after}</span>
+                    </div>
+                  )}
+                  {item.effect && (
+                    <div className="flex">
+                      <span className="text-gray-500 w-16 flex-shrink-0">예상효과</span>
+                      <span className="text-gray-700 whitespace-pre-line">{item.effect}</span>
+                    </div>
+                  )}
                   {item.status === '기각' && item.remarks && (
                     <div className="flex">
                       <span className="text-gray-500 w-16 flex-shrink-0">비고</span>
@@ -1319,15 +1360,15 @@
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {item.photo && (
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">원거리</p>
-                        <img src={convertDriveUrl(item.photo)} alt="원거리사진" onClick={() => setSelectedPhoto(item.photo)}
+                        <p className="text-xs text-gray-500 mb-1">사진 1</p>
+                        <img src={convertDriveUrl(item.photo)} alt="사진 1사진" onClick={() => setSelectedPhoto(item.photo)}
                           className="w-full h-32 object-cover rounded-lg cursor-pointer" />
                       </div>
                     )}
                     {item.photo2 && (
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">근거리</p>
-                        <img src={convertDriveUrl(item.photo2)} alt="근거리사진" onClick={() => setSelectedPhoto(item.photo2)}
+                        <p className="text-xs text-gray-500 mb-1">사진 2</p>
+                        <img src={convertDriveUrl(item.photo2)} alt="사진 2사진" onClick={() => setSelectedPhoto(item.photo2)}
                           className="w-full h-32 object-cover rounded-lg cursor-pointer" />
                       </div>
                     )}
@@ -1767,8 +1808,8 @@
               </select>
               <div className="flex gap-3 ml-auto text-sm">
                 <span className="px-3 py-1.5 bg-gray-100 rounded-lg font-medium">총건수 : <strong className="text-blue-600">{filteredByYear.length}</strong>건</span>
-                <span className="px-3 py-1.5 bg-yellow-50 rounded-lg font-medium">Near Miss : <strong className="text-yellow-600">{filteredByYear.filter(s => s.category === 'Near Miss').length}</strong>건</span>
-                <span className="px-3 py-1.5 bg-red-50 rounded-lg font-medium">Unsafe Condition : <strong className="text-red-600">{filteredByYear.filter(s => s.category === 'Unsafe Condition').length}</strong>건</span>
+                {SHOW_CATEGORY && <span className="px-3 py-1.5 bg-yellow-50 rounded-lg font-medium">Near Miss : <strong className="text-yellow-600">{filteredByYear.filter(s => s.category === 'Near Miss').length}</strong>건</span>}
+                {SHOW_CATEGORY && <span className="px-3 py-1.5 bg-red-50 rounded-lg font-medium">Unsafe Condition : <strong className="text-red-600">{filteredByYear.filter(s => s.category === 'Unsafe Condition').length}</strong>건</span>}
               </div>
             </div>
           </div>
@@ -2310,7 +2351,7 @@
                 <div key={item.id} className="bg-white rounded-xl shadow-md p-4">
                   <div className="flex justify-between items-start mb-3">
                     <div><span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}>{item.status}</span></div>
-                    <span className="text-sm bg-gray-100 px-2 py-1 rounded">{item.category}</span>
+                    {SHOW_CATEGORY && item.category && <span className="text-sm bg-gray-100 px-2 py-1 rounded">{item.category}</span>}
                   </div>
                   
                   {/* 기본 정보 */}
@@ -2334,10 +2375,28 @@
                       <span className="text-gray-500 w-20 flex-shrink-0">장소</span>
                       <span className="text-gray-700">{item.location}</span>
                     </div>
+                    {item.title && (
+                      <div className="flex">
+                        <span className="text-gray-500 w-20 flex-shrink-0">제목</span>
+                        <span className="text-gray-900 font-semibold whitespace-pre-line">{item.title}</span>
+                      </div>
+                    )}
                     <div className="flex">
-                      <span className="text-gray-500 w-20 flex-shrink-0">내용</span>
-                      <span className="text-gray-700">{item.content}</span>
+                      <span className="text-gray-500 w-20 flex-shrink-0">개선전</span>
+                      <span className="text-gray-700 whitespace-pre-line">{item.content}</span>
                     </div>
+                    {item.after && (
+                      <div className="flex">
+                        <span className="text-gray-500 w-20 flex-shrink-0">개선후</span>
+                        <span className="text-gray-700 whitespace-pre-line">{item.after}</span>
+                      </div>
+                    )}
+                    {item.effect && (
+                      <div className="flex">
+                        <span className="text-gray-500 w-20 flex-shrink-0">예상효과</span>
+                        <span className="text-gray-700 whitespace-pre-line">{item.effect}</span>
+                      </div>
+                    )}
                   </div>
                   
                   {/* 접수 사진 - 두 장 */}
@@ -2347,14 +2406,14 @@
                       <div className="grid grid-cols-2 gap-2">
                         {item.photo && (
                           <div>
-                            <p className="text-xs text-gray-400 mb-1">원거리</p>
-                            <img src={convertDriveUrl(item.photo)} alt="원거리" onClick={() => setSelectedPhoto(item.photo)} className="w-full h-28 object-cover rounded-lg cursor-pointer" />
+                            <p className="text-xs text-gray-400 mb-1">사진 1</p>
+                            <img src={convertDriveUrl(item.photo)} alt="사진 1" onClick={() => setSelectedPhoto(item.photo)} className="w-full h-28 object-cover rounded-lg cursor-pointer" />
                           </div>
                         )}
                         {item.photo2 && (
                           <div>
-                            <p className="text-xs text-gray-400 mb-1">근거리</p>
-                            <img src={convertDriveUrl(item.photo2)} alt="근거리" onClick={() => setSelectedPhoto(item.photo2)} className="w-full h-28 object-cover rounded-lg cursor-pointer" />
+                            <p className="text-xs text-gray-400 mb-1">사진 2</p>
+                            <img src={convertDriveUrl(item.photo2)} alt="사진 2" onClick={() => setSelectedPhoto(item.photo2)} className="w-full h-28 object-cover rounded-lg cursor-pointer" />
                           </div>
                         )}
                       </div>
@@ -2636,7 +2695,7 @@
 
     function AdminList({ submissions, settings, onDelete, onUpdate, loading, onRefresh }) {
       const [selectedPhoto, setSelectedPhoto] = React.useState(null);
-      const [filters, setFilters] = React.useState({ name: '', department: '', category: '', location: '', status: '', actionDept: '', actionPerson: '', content: '', emailSent: '' });
+      const [filters, setFilters] = React.useState({ name: '', department: '', category: '', location: '', status: '', actionDept: '', actionPerson: '', title: '', content: '', emailSent: '' });
       const [deleteTarget, setDeleteTarget] = React.useState(null);
       const [saving, setSaving] = React.useState(false);
       const [showTdRequests, setShowTdRequests] = React.useState(false);
@@ -2869,6 +2928,7 @@
         if (filters.department && item.department !== filters.department) return false;
         if (filters.category && item.category !== filters.category) return false;
         if (filters.location && item.location !== filters.location) return false;
+        if (filters.title && !(item.title || '').includes(filters.title)) return false;
         if (filters.content && !(item.content || '').includes(filters.content)) return false;
         if (filters.status && item.status !== filters.status) return false;
         if (filters.actionDept && (item.actionDept || '') !== filters.actionDept) return false;
@@ -2896,38 +2956,36 @@
 
       // 엑셀 내보내기
       const handleExportExcel = () => {
-        const headers = ['일자', '이름', '부서', '구분', '장소', '내용', '조치여부', '조치부서', '조치담당', '조치내용', '요청사항', '비고', '메일발송', 'RPN', 'Impact', 'Incident', 'Hazard', 'Top5', '제안서 Category', 'KAF', 'Target Date', 'Closed Date'];
-        const rows = filteredSubmissions.map(item => [
-          formatDate(item.date),
-          item.name || '',
-          item.department || '',
-          item.category || '',
-          item.location || '',
-          item.content || '',
-          item.status || '',
-          item.actionDept || '',
-          item.actionPerson || '',
-          item.actionContent || '',
-          item.request || '',
-          item.notes || '',
-          item.emailSent ? 'Y' : 'N',
-          item.rpn || '',
-          item.impact || '',
-          item.incident || '',
-          item.hazard || '',
-          item.top5 || '',
-          item.sioCategory || '',
-          item.kaf || '',
-          formatDate(item.targetDate),
-          formatDate(item.closedDate)
-        ]);
-        // 숨긴 열(13~19: RPN~KAF, 20~21: Target/Closed Date)은 엑셀에서도 제외
-        const keepCol = (i) => i < 13 || (i <= 19 ? SHOW_RISK_COLS : SHOW_DATE_COLS);
-        const ws = XLSX.utils.aoa_to_sheet([headers, ...rows].map(r => r.filter((_, i) => keepCol(i))));
-        // 컬럼 너비 설정
-        ws['!cols'] = [
-          {wch:12},{wch:8},{wch:10},{wch:14},{wch:14},{wch:40},{wch:10},{wch:10},{wch:8},{wch:40},{wch:20},{wch:15},{wch:6},{wch:6},{wch:8},{wch:8},{wch:8},{wch:6},{wch:14},{wch:6},{wch:12},{wch:12}
-        ].filter((_, i) => keepCol(i));
+        // [머리글, 너비, 값, 표시 여부]
+        const columns = [
+          ['일자', 12, item => formatDate(item.date), true],
+          ['이름', 8, item => item.name || '', true],
+          ['부서', 10, item => item.department || '', true],
+          ['구분', 14, item => item.category || '', SHOW_CATEGORY],
+          ['장소', 14, item => item.location || '', true],
+          ['제목', 30, item => item.title || '', true],
+          ['개선전', 40, item => item.content || '', true],
+          ['개선후', 40, item => item.after || '', true],
+          ['예상효과', 30, item => item.effect || '', true],
+          ['조치여부', 10, item => item.status || '', true],
+          ['조치부서', 10, item => item.actionDept || '', true],
+          ['조치담당', 8, item => item.actionPerson || '', true],
+          ['조치내용', 40, item => item.actionContent || '', true],
+          ['요청사항', 20, item => item.request || '', true],
+          ['비고', 15, item => item.remarks || '', true],
+          ['메일발송', 6, item => item.emailSent ? 'Y' : 'N', true],
+          ['RPN', 6, item => item.rpn || '', SHOW_RISK_COLS],
+          ['Impact', 8, item => item.impact || '', SHOW_RISK_COLS],
+          ['Incident', 8, item => item.incident || '', SHOW_RISK_COLS],
+          ['Hazard', 8, item => item.hazard || '', SHOW_RISK_COLS],
+          ['Top5', 6, item => item.top5 || '', SHOW_RISK_COLS],
+          ['Category', 14, item => item.sioCategory || '', SHOW_RISK_COLS],
+          ['KAF', 6, item => item.kaf || '', SHOW_RISK_COLS],
+          ['Target Date', 12, item => formatDate(item.targetDate), SHOW_DATE_COLS],
+          ['Closed Date', 12, item => formatDate(item.closedDate), SHOW_DATE_COLS]
+        ].filter(c => c[3]);
+        const ws = XLSX.utils.aoa_to_sheet([columns.map(c => c[0]), ...filteredSubmissions.map(item => columns.map(c => c[2](item)))]);
+        ws['!cols'] = columns.map(c => ({ wch: c[1] }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, '제안서 관리목록');
         const today = new Date();
@@ -2964,7 +3022,7 @@
                 {tdPendingRequests.length > 0 && <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{tdPendingRequests.length}</span>}
               </button>
               <button onClick={onRefresh} className="text-blue-600 p-2 hover:bg-blue-50 rounded-lg"><Icon name="RefreshCw" size={20} /></button>
-              {activeFilterCount > 0 && <button onClick={() => setFilters({ name: '', department: '', category: '', location: '', status: '', actionDept: '', actionPerson: '', content: '', emailSent: '' })} className="flex items-center gap-1 px-3 py-2 rounded-lg font-medium text-sm bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
+              {activeFilterCount > 0 && <button onClick={() => setFilters({ name: '', department: '', category: '', location: '', status: '', actionDept: '', actionPerson: '', title: '', content: '', emailSent: '' })} className="flex items-center gap-1 px-3 py-2 rounded-lg font-medium text-sm bg-red-50 text-red-600 border border-red-200 hover:bg-red-100">
                 <Icon name="RotateCcw" size={14} />필터 초기화
               </button>}
             </div>
@@ -3038,15 +3096,18 @@
           {/* 테이블 */}
           <div className="bg-white rounded-xl shadow-md overflow-hidden">
             <div className="overflow-auto" style={{maxHeight: 'calc(100vh - 220px)'}}>
-              <table className="w-full border-collapse" style={{minWidth: 3000 - (SHOW_RISK_COLS ? 0 : 900) - (SHOW_DATE_COLS ? 0 : 260)}}>
+              <table className="w-full border-collapse" style={{minWidth: 3420 - (SHOW_CATEGORY ? 0 : 88) - (SHOW_RISK_COLS ? 0 : 900) - (SHOW_DATE_COLS ? 0 : 260)}}>
                 <thead className="bg-gray-50 border-b" style={{position: 'sticky', top: 0, zIndex: 20}}>
                 <tr>
                   <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50 cursor-pointer hover:bg-gray-100" style={{position: 'sticky', left: 0, zIndex: 21, minWidth: 120}} onClick={() => toggleSort('date')}>일자 <SortIcon field="date" /></th>
                   <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50 cursor-pointer hover:bg-gray-100" style={{position: 'sticky', left: 120, zIndex: 21, minWidth: 72}} onClick={() => toggleSort('name')}>이름 <SortIcon field="name" /></th>
                   <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: 192, zIndex: 21, minWidth: 88}}>부서</th>
-                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: 280, zIndex: 21, minWidth: 88}}>구분</th>
-                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: 368, zIndex: 21, minWidth: 100}}>장소</th>
-                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: 468, zIndex: 21, minWidth: 200, borderRight: '2px solid #cbd5e1'}}>내용</th>
+                  {SHOW_CATEGORY && <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: 280, zIndex: 21, minWidth: 88}}>구분</th>}
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: COL_LOC_LEFT, zIndex: 21, minWidth: 100}}>장소</th>
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50" style={{position: 'sticky', left: COL_TITLE_LEFT, zIndex: 21, minWidth: 180, borderRight: '2px solid #cbd5e1'}}>제목</th>
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">개선전</th>
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">개선후</th>
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">예상효과</th>
                   <th className="px-2 py-1 text-center text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">접수사진</th>
                   <th className="px-2 py-1 text-center text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">조치여부</th>
                   <th className="px-2 py-1 text-left text-xs font-semibold text-gray-600 whitespace-nowrap bg-gray-50">조치부서</th>
@@ -3076,9 +3137,12 @@
                   <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 0, zIndex: 21}}></td>
                   <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 120, zIndex: 21}}><input type="text" value={filters.name} onChange={(e) => setFilters({...filters, name: e.target.value})} className="w-full p-0.5 border rounded text-xs" placeholder="검색" /></td>
                   <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 192, zIndex: 21}}><select value={filters.department} onChange={(e) => setFilters({...filters, department: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.departments.map((d,i) => <option key={i} value={d}>{d}</option>)}</select></td>
-                  <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 280, zIndex: 21}}><select value={filters.category} onChange={(e) => setFilters({...filters, category: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.categories.map((c,i) => <option key={i} value={c}>{c}</option>)}</select></td>
-                  <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 368, zIndex: 21}}><select value={filters.location} onChange={(e) => setFilters({...filters, location: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.locations.map((l,i) => <option key={i} value={l}>{l}</option>)}</select></td>
-                  <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 468, zIndex: 21, borderRight: '2px solid #cbd5e1'}}><input type="text" value={filters.content} onChange={(e) => setFilters({...filters, content: e.target.value})} className="w-full p-0.5 border rounded text-xs" placeholder="검색" /></td>
+                  {SHOW_CATEGORY && <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: 280, zIndex: 21}}><select value={filters.category} onChange={(e) => setFilters({...filters, category: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.categories.map((c,i) => <option key={i} value={c}>{c}</option>)}</select></td>}
+                  <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: COL_LOC_LEFT, zIndex: 21}}><select value={filters.location} onChange={(e) => setFilters({...filters, location: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.locations.map((l,i) => <option key={i} value={l}>{l}</option>)}</select></td>
+                  <td className="px-1 py-1 bg-gray-100" style={{position: 'sticky', left: COL_TITLE_LEFT, zIndex: 21, borderRight: '2px solid #cbd5e1'}}><input type="text" value={filters.title} onChange={(e) => setFilters({...filters, title: e.target.value})} className="w-full p-0.5 border rounded text-xs" placeholder="검색" /></td>
+                  <td className="px-1 py-1 bg-gray-100"><input type="text" value={filters.content} onChange={(e) => setFilters({...filters, content: e.target.value})} className="w-full p-0.5 border rounded text-xs" placeholder="검색" /></td>
+                  <td className="px-1 py-1 bg-gray-100"></td>
+                  <td className="px-1 py-1 bg-gray-100"></td>
                   <td className="px-1 py-1 bg-gray-100"></td>
                   <td className="px-1 py-1 bg-gray-100"><select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option><option value="접수완료">접수완료</option><option value="조치중">조치중</option><option value="조치완료">조치완료</option><option value="기각">기각</option></select></td>
                   <td className="px-1 py-1 bg-gray-100"><select value={filters.actionDept} onChange={(e) => setFilters({...filters, actionDept: e.target.value})} className="w-full p-0.5 border rounded text-xs bg-white"><option value="">전체</option>{settings.departments.map((d,i) => <option key={i} value={d}>{d}</option>)}</select></td>
@@ -3114,29 +3178,32 @@
                           <td className="px-2 py-2" style={{position: 'sticky', left: 0, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 120}}><input type="date" value={getValue(item.id, 'date', formatDateForInput(item.date))} onChange={(e) => handleFieldChange(item.id, 'date', e.target.value)} className="w-28 p-1 border rounded text-xs" /></td>
                           <td className="px-2 py-2" style={{position: 'sticky', left: 120, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 72}}><input type="text" value={getValue(item.id, 'name', item.name)} onChange={(e) => handleFieldChange(item.id, 'name', e.target.value)} className="w-16 p-1 border rounded text-xs" /></td>
                           <td className="px-2 py-2" style={{position: 'sticky', left: 192, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 88}}><select value={getValue(item.id, 'department', item.department)} onChange={(e) => handleFieldChange(item.id, 'department', e.target.value)} className="w-20 p-1 border rounded text-xs bg-white"><option value="">-</option>{settings.departments.map((d,i) => <option key={i} value={d}>{d}</option>)}</select></td>
-                          <td className="px-2 py-2" style={{position: 'sticky', left: 280, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 88}}><select value={getValue(item.id, 'category', item.category)} onChange={(e) => handleFieldChange(item.id, 'category', e.target.value)} className="w-20 p-1 border rounded text-xs bg-white"><option value="">-</option>{settings.categories.map((c,i) => <option key={i} value={c}>{c}</option>)}</select></td>
-                          <td className="px-2 py-2" style={{position: 'sticky', left: 368, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 100}}><select value={getValue(item.id, 'location', item.location)} onChange={(e) => handleFieldChange(item.id, 'location', e.target.value)} className="w-24 p-1 border rounded text-xs bg-white"><option value="">-</option>{settings.locations.map((l,i) => <option key={i} value={l}>{l}</option>)}</select></td>
-                          <td className="px-2 py-2" style={{position: 'sticky', left: 468, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 200, borderRight: '2px solid #cbd5e1'}}><textarea value={getValue(item.id, 'content', item.content)} onChange={(e) => handleFieldChange(item.id, 'content', e.target.value)} className="w-48 min-w-48 p-1 border rounded text-xs h-16 resize-y" /></td>
+                          {SHOW_CATEGORY && <td className="px-2 py-2" style={{position: 'sticky', left: 280, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 88}}><select value={getValue(item.id, 'category', item.category)} onChange={(e) => handleFieldChange(item.id, 'category', e.target.value)} className="w-20 p-1 border rounded text-xs bg-white"><option value="">-</option>{settings.categories.map((c,i) => <option key={i} value={c}>{c}</option>)}</select></td>}
+                          <td className="px-2 py-2" style={{position: 'sticky', left: COL_LOC_LEFT, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 100}}><select value={getValue(item.id, 'location', item.location)} onChange={(e) => handleFieldChange(item.id, 'location', e.target.value)} className="w-24 p-1 border rounded text-xs bg-white"><option value="">-</option>{settings.locations.map((l,i) => <option key={i} value={l}>{l}</option>)}</select></td>
+                          <td className="px-2 py-2" style={{position: 'sticky', left: COL_TITLE_LEFT, zIndex: 10, background: isEdited ? '#fff7ed' : '#fff', minWidth: 180, borderRight: '2px solid #cbd5e1'}}><textarea value={getValue(item.id, 'title', item.title)} onChange={(e) => handleFieldChange(item.id, 'title', e.target.value)} className="w-40 min-w-40 p-1 border rounded text-xs h-16 resize-y font-medium" /></td>
+                          <td className="px-2 py-2"><textarea value={getValue(item.id, 'content', item.content)} onChange={(e) => handleFieldChange(item.id, 'content', e.target.value)} className="w-48 min-w-48 p-1 border rounded text-xs h-16 resize-y" /></td>
+                          <td className="px-2 py-2"><textarea value={getValue(item.id, 'after', item.after)} onChange={(e) => handleFieldChange(item.id, 'after', e.target.value)} className="w-48 min-w-48 p-1 border rounded text-xs h-16 resize-y" /></td>
+                          <td className="px-2 py-2"><textarea value={getValue(item.id, 'effect', item.effect)} onChange={(e) => handleFieldChange(item.id, 'effect', e.target.value)} className="w-48 min-w-48 p-1 border rounded text-xs h-16 resize-y" /></td>
                           <td className="px-2 py-2">
                             <div className="flex flex-col gap-1">
-                              {/* 원거리 사진 */}
+                              {/* 사진 1 사진 */}
                               <div className="flex items-center gap-1">
-                                <span className="text-xs text-blue-500 w-8">원:</span>
+                                <span className="text-xs text-blue-500 w-8">1:</span>
                                 {(editedData[item.id]?.photo !== undefined ? editedData[item.id].photo : item.photo) ? (
                                   <>
-                                    <button onClick={() => setSelectedPhoto(editedData[item.id]?.photo || item.photo)} className="text-blue-500 hover:text-blue-700" title="원거리 보기"><Icon name="Image" size={14} /></button>
+                                    <button onClick={() => setSelectedPhoto(editedData[item.id]?.photo || item.photo)} className="text-blue-500 hover:text-blue-700" title="사진 1 보기"><Icon name="Image" size={14} /></button>
                                     <button onClick={() => handleFieldChange(item.id, 'photo', '')} className="text-red-400 hover:text-red-600" title="삭제"><Icon name="X" size={12} /></button>
                                   </>
                                 ) : (
                                   <label className="cursor-pointer text-gray-400 hover:text-blue-600 text-xs"><Icon name="Upload" size={12} /><input type="file" accept="image/*" onChange={(e) => handlePhotoReplace(item.id, 'photo', e)} className="hidden" /></label>
                                 )}
                               </div>
-                              {/* 근거리 사진 */}
+                              {/* 사진 2 사진 */}
                               <div className="flex items-center gap-1">
-                                <span className="text-xs text-green-500 w-8">근:</span>
+                                <span className="text-xs text-green-500 w-8">2:</span>
                                 {(editedData[item.id]?.photo2 !== undefined ? editedData[item.id].photo2 : item.photo2) ? (
                                   <>
-                                    <button onClick={() => setSelectedPhoto(editedData[item.id]?.photo2 || item.photo2)} className="text-green-500 hover:text-green-700" title="근거리 보기"><Icon name="Image" size={14} /></button>
+                                    <button onClick={() => setSelectedPhoto(editedData[item.id]?.photo2 || item.photo2)} className="text-green-500 hover:text-green-700" title="사진 2 보기"><Icon name="Image" size={14} /></button>
                                     <button onClick={() => handleFieldChange(item.id, 'photo2', '')} className="text-red-400 hover:text-red-600" title="삭제"><Icon name="X" size={12} /></button>
                                   </>
                                 ) : (
@@ -3363,7 +3430,7 @@
         });
       };
       
-      // 원거리 사진 변경
+      // 사진 1 사진 변경
       const handlePhotoChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -3374,7 +3441,7 @@
         setCompressing(false);
       };
       
-      // 근거리 사진 변경
+      // 사진 2 사진 변경
       const handlePhoto2Change = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -3517,16 +3584,16 @@
                     <div>
                       <label className="text-xs text-gray-500 mb-2 block">접수 사진</label>
                       <div className="grid grid-cols-2 gap-2">
-                        {/* 원거리 사진 */}
+                        {/* 사진 1 사진 */}
                         <div>
-                          <p className="text-xs text-blue-600 mb-1">원거리</p>
+                          <p className="text-xs text-blue-600 mb-1">사진 1</p>
                           {compressing ? (
                             <div className="flex items-center justify-center h-24 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50">
                               <Icon name="Loader" size={20} className="text-blue-500 spinner" />
                             </div>
                           ) : (photoPreview || editData.photo) ? (
                             <div className="relative">
-                              <img src={photoPreview || convertDriveUrl(editData.photo)} alt="원거리" className="w-full h-24 object-cover rounded-lg" />
+                              <img src={photoPreview || convertDriveUrl(editData.photo)} alt="사진 1" className="w-full h-24 object-cover rounded-lg" />
                               <button type="button" onClick={() => deletePhoto('photo')} className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full">
                                 <Icon name="X" size={14} />
                               </button>
@@ -3543,16 +3610,16 @@
                             </label>
                           )}
                         </div>
-                        {/* 근거리 사진 */}
+                        {/* 사진 2 사진 */}
                         <div>
-                          <p className="text-xs text-green-600 mb-1">근거리</p>
+                          <p className="text-xs text-green-600 mb-1">사진 2</p>
                           {compressing2 ? (
                             <div className="flex items-center justify-center h-24 border-2 border-dashed border-green-300 rounded-lg bg-green-50">
                               <Icon name="Loader" size={20} className="text-green-500 spinner" />
                             </div>
                           ) : (photoPreview2 || editData.photo2) ? (
                             <div className="relative">
-                              <img src={photoPreview2 || convertDriveUrl(editData.photo2)} alt="근거리" className="w-full h-24 object-cover rounded-lg" />
+                              <img src={photoPreview2 || convertDriveUrl(editData.photo2)} alt="사진 2" className="w-full h-24 object-cover rounded-lg" />
                               <button type="button" onClick={() => deletePhoto('photo2')} className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full">
                                 <Icon name="X" size={14} />
                               </button>
@@ -3616,15 +3683,15 @@
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         {item.photo && (
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">원거리</p>
-                            <img src={convertDriveUrl(item.photo)} alt="원거리" onClick={() => setSelectedPhoto(item.photo)}
+                            <p className="text-xs text-gray-500 mb-1">사진 1</p>
+                            <img src={convertDriveUrl(item.photo)} alt="사진 1" onClick={() => setSelectedPhoto(item.photo)}
                               className="w-full h-24 object-cover rounded-lg cursor-pointer" />
                           </div>
                         )}
                         {item.photo2 && (
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">근거리</p>
-                            <img src={convertDriveUrl(item.photo2)} alt="근거리" onClick={() => setSelectedPhoto(item.photo2)}
+                            <p className="text-xs text-gray-500 mb-1">사진 2</p>
+                            <img src={convertDriveUrl(item.photo2)} alt="사진 2" onClick={() => setSelectedPhoto(item.photo2)}
                               className="w-full h-24 object-cover rounded-lg cursor-pointer" />
                           </div>
                         )}
@@ -3841,7 +3908,7 @@
 
       const sections = [
         { key: 'departments', label: '부서 (접수/조치 공용)' },
-        { key: 'categories', label: '구분' },
+        ...(SHOW_CATEGORY ? [{ key: 'categories', label: '구분' }] : []),
         { key: 'locations', label: '장소' }
       ];
 
@@ -3940,7 +4007,7 @@
                             <input type="checkbox" checked={selectedItems.includes(item.id)} onChange={() => toggleItem(item.id)} className="mt-1 w-4 h-4" />
                             <div className="flex-1 text-sm">
                               <div className="text-gray-600">{selectedDept === '전체' && <span className="font-medium text-blue-600">[{item.actionDept}] </span>}{formatDate(item.date)} | {item.location}</div>
-                              <div className="text-gray-800">{item.content}</div>
+                              <div className="text-gray-800">{item.title || item.content}</div>
                               {item.request && <div className="text-yellow-600 text-xs">요청: {item.request}</div>}
                             </div>
                           </label>
@@ -4053,7 +4120,7 @@
                         <div className="mt-2 max-h-40 overflow-y-auto space-y-1">
                           {pendingItems.map(item => (
                             <div key={item.id} className="text-xs text-gray-600 bg-white rounded px-2 py-1.5 flex justify-between items-center">
-                              <span>{formatDate(item.date)} | {item.location} | {String(item.content || '').slice(0, 25)}{String(item.content || '').length > 25 ? '...' : ''}</span>
+                              <span>{formatDate(item.date)} | {item.location} | {String(item.title || item.content || '').slice(0, 25)}{String(item.title || item.content || '').length > 25 ? '...' : ''}</span>
                               <span className="text-red-500 font-medium ml-2 whitespace-nowrap">TD: {formatDate(item.targetDate)}</span>
                             </div>
                           ))}
@@ -4359,14 +4426,14 @@
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w: cardW, h: cardH, fill: { color: C.white }, line: { color: C.yellow, pt: 2 }, rectRadius: cardRadius });
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx + 0.03, y: cy + 0.03, w: cardW - 0.06, h: 0.08, fill: { color: C.lightYellow }, rectRadius: 0.06 });
             slide.addText('장소: ' + (item.location || ''), { x: cx + 0.1, y: cy + 0.16, w: cardW - 0.2, h: 0.2, fontSize: 9, color: C.dark });
-            slide.addText('내용: ' + (item.content || '').slice(0, 80), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.55, fontSize: 9, color: C.dark, valign: 'top' });
+            slide.addText('제목: ' + (item.title || item.content || '').slice(0, 80), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.55, fontSize: 9, color: C.dark, valign: 'top' });
             var photoY = cy + 0.98, photoW = (cardW - 0.3) / 2, photoH = 1.1;
-            // 원거리 사진 (photo)
+            // 사진 1 사진 (photo)
             addPhotoOrPlaceholder(slide, item.photo, cx + 0.1, photoY, photoW, photoH);
-            slide.addText('원거리', { x: cx + 0.1, y: photoY + photoH + 0.02, w: photoW, h: 0.16, fontSize: 8, color: C.lightGray, align: 'center' });
-            // 근거리 사진 (photo2)
+            slide.addText('사진 1', { x: cx + 0.1, y: photoY + photoH + 0.02, w: photoW, h: 0.16, fontSize: 8, color: C.lightGray, align: 'center' });
+            // 사진 2 사진 (photo2)
             addPhotoOrPlaceholder(slide, item.photo2, cx + 0.1 + photoW + 0.1, photoY, photoW, photoH);
-            slide.addText('근거리', { x: cx + 0.1 + photoW + 0.1, y: photoY + photoH + 0.02, w: photoW, h: 0.16, fontSize: 8, color: C.lightGray, align: 'center' });
+            slide.addText('사진 2', { x: cx + 0.1 + photoW + 0.1, y: photoY + photoH + 0.02, w: photoW, h: 0.16, fontSize: 8, color: C.lightGray, align: 'center' });
             var bottomY = cy + 2.38;
             slide.addShape(pptx.shapes.LINE, { x: cx + 0.1, y: bottomY, w: cardW - 0.2, h: 0, line: { color: C.border, pt: 0.5 } });
             slide.addText('조치부서: ' + (item.actionDept || ''), { x: cx + 0.1, y: bottomY + 0.08, w: 1.5, h: 0.2, fontSize: 10, color: C.dark });
@@ -4391,11 +4458,11 @@
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w: cardW, h: cardH, fill: { color: C.white }, line: { color: C.green, pt: 2 }, rectRadius: cardRadius });
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx + 0.03, y: cy + 0.03, w: cardW - 0.06, h: 0.08, fill: { color: C.lightGreen }, rectRadius: 0.06 });
             slide.addText('장소: ' + (item.location || ''), { x: cx + 0.1, y: cy + 0.16, w: cardW - 0.2, h: 0.2, fontSize: 9, color: C.dark });
-            slide.addText('내용: ' + (item.content || '').slice(0, 80), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.55, fontSize: 9, color: C.dark, valign: 'top' });
+            slide.addText('제목: ' + (item.title || item.content || '').slice(0, 80), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.55, fontSize: 9, color: C.dark, valign: 'top' });
             var photoY = cy + 0.95, photoW = (cardW - 0.3) / 2, photoH = 0.8;
-            // 원거리 사진
+            // 사진 1 사진
             addPhotoOrPlaceholder(slide, item.photo, cx + 0.1, photoY, photoW, photoH);
-            slide.addText('원거리', { x: cx + 0.1, y: photoY + photoH + 0.01, w: photoW, h: 0.14, fontSize: 7, color: C.lightGray, align: 'center' });
+            slide.addText('사진 1', { x: cx + 0.1, y: photoY + photoH + 0.01, w: photoW, h: 0.14, fontSize: 7, color: C.lightGray, align: 'center' });
             // 조치사진
             addPhotoOrPlaceholder(slide, item.actionPhoto, cx + 0.1 + photoW + 0.1, photoY, photoW, photoH, 'E8F5E9', C.green, 1);
             slide.addText('조치사진', { x: cx + 0.1 + photoW + 0.1, y: photoY + photoH + 0.01, w: photoW, h: 0.14, fontSize: 7, color: C.green, align: 'center' });
@@ -4424,7 +4491,7 @@
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx + 0.03, y: cy + 0.03, w: cardW - 0.06, h: 0.08, fill: { color: C.lightRed }, rectRadius: 0.06 });
             slide.addText('접수: ' + (item.department || ''), { x: cx + 0.1, y: cy + 0.16, w: 1.5, h: 0.2, fontSize: 9, color: C.dark });
             slide.addText('장소: ' + (item.location || '').slice(0, 10), { x: cx + 1.55, y: cy + 0.16, w: 1.45, h: 0.2, fontSize: 9, color: C.dark });
-            slide.addText('내용: ' + (item.content || '').slice(0, 45), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.42, fontSize: 9, color: C.dark, valign: 'top' });
+            slide.addText('제목: ' + (item.title || item.content || '').slice(0, 45), { x: cx + 0.1, y: cy + 0.38, w: cardW - 0.2, h: 0.42, fontSize: 9, color: C.dark, valign: 'top' });
             slide.addShape(pptx.shapes.LINE, { x: cx + 0.1, y: cy + 0.85, w: cardW - 0.2, h: 0, line: { color: C.border, pt: 0.5 } });
             slide.addText('기각사유', { x: cx + 0.1, y: cy + 0.92, w: 1.2, h: 0.2, fontSize: 10, bold: true, color: C.red });
             slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: cx + 0.1, y: cy + 1.15, w: cardW - 0.2, h: 1.75, fill: { color: 'FEF2F2' }, line: { color: C.lightRed, pt: 0.5 }, rectRadius: 0.06 });
